@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafío Team Díaz - Diploma Matcher</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="./style.css">
+    <!-- PDF.js CDN for Client-side Rendering -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+    <!-- PDF-Lib CDN for Client-side PDF Splitting -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+</head>
+<body>
+    <!-- Background Elements for Visual Depth -->
+    <div class="glass-bg-glows">
+        <div class="glow-sphere sphere-1"></div>
+        <div class="glow-sphere sphere-2"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <header class="app-header">
+            <div class="brand">
+                <div class="brand-logo">
+                    <i class="fa-solid fa-person-running-fast brand-icon"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>TEAM DÍAZ</h1>
+                    <span class="subtitle">DIPLOMA MATCHER</span>
+                </div>
+            </div>
+            <div class="stats-mini">
+                <span class="tag tag-location"><i class="fa-solid fa-location-dot"></i> Barbosa, San</span>
+                <span class="tag tag-date"><i class="fa-solid fa-calendar-days"></i> 05.07.2026</span>
+            </div>
+        </header>
+
+        <!-- Dashboard / Overview Panel -->
+        <section class="dashboard-section card">
+            <div class="card-glow"></div>
+            <div class="dashboard-grid">
+                <div class="stat-card">
+                    <div class="stat-icon icon-cyan"><i class="fa-solid fa-users"></i></div>
+                    <div class="stat-content">
+                        <span class="stat-value" id="stat-total-runners">0</span>
+                        <span class="stat-label">Corredores Totales</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon icon-yellow"><i class="fa-solid fa-award"></i></div>
+                    <div class="stat-content">
+                        <span class="stat-value" id="stat-matched">0</span>
+                        <span class="stat-label">Diplomas Listos</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon icon-pink"><i class="fa-solid fa-venus"></i></div>
+                    <div class="stat-content">
+                        <span class="stat-value" id="stat-damas">0</span>
+                        <span class="stat-label">Damas Finalistas</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon icon-blue"><i class="fa-solid fa-mars"></i></div>
+                    <div class="stat-content">
+                        <span class="stat-value" id="stat-hombres">0</span>
+                        <span class="stat-label">Hombres Finalistas</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Actions and Controls Bar -->
+        <div class="controls-row">
+            <!-- Search & Filters (Left) -->
+            <div class="search-filters card">
+                <div class="search-wrapper">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="search-input" placeholder="Buscar por nombre o número de placa/dorsal...">
+                </div>
+                <div class="filter-group">
+                    <button class="filter-btn active" data-filter="all">Todos</button>
+                    <button class="filter-btn" data-filter="FEMENINA"><i class="fa-solid fa-venus"></i> Damas</button>
+                    <button class="filter-btn" data-filter="MASCULINA"><i class="fa-solid fa-mars"></i> Hombres</button>
+                    <button class="filter-btn" data-filter="DNS"><i class="fa-solid fa-circle-minus"></i> DNS</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Participants List Section -->
+        <main class="list-section card">
+            <div class="table-container">
+                <table class="participants-table">
+                    <thead>
+                        <tr>
+                            <th>Placa / Dorsal</th>
+                            <th>Corredor</th>
+                            <th>Categoría</th>
+                            <th>Puesto Cat.</th>
+                            <th>Puesto Gral.</th>
+                            <th>Tiempo Oficial</th>
+                            <th>Ritmo Promedio</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="participants-list">
+                        <!-- Loaded dynamically -->
+                        <tr>
+                            <td colspan="8" class="loading-state">
+                                <div class="spinner"></div>
+                                <p>Cargando corredores y sincronizando diplomas...</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <!-- Pagination / Stats Footer -->
+            <div class="table-footer">
+                <span id="showing-text">Mostrando 0 de 0 corredores</span>
+            </div>
+        </main>
+    </div>
+
+    <!-- Premium Modal for Diploma Preview -->
+    <div id="preview-modal" class="modal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="runner-info-header">
+                    <h3 id="modal-runner-name">Sandra Milena Pinzón Becerra</h3>
+                    <div class="runner-tags">
+                        <span id="modal-runner-dorsal" class="modal-tag tag-dorsal">Placa #15</span>
+                        <span id="modal-runner-pos" class="modal-tag tag-pos">Puesto Cat: 10/46</span>
+                        <span id="modal-runner-time" class="modal-tag tag-time">Tiempo: 1:15:29</span>
+                    </div>
+                </div>
+                <button class="close-btn" id="btn-close-modal">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="pdf-viewer-container">
+                    <div id="pdf-loader" class="viewer-loader">
+                        <div class="spinner"></div>
+                        <p>Renderizando diploma original en alta resolución...</p>
+                    </div>
+                    <canvas id="pdf-canvas"></canvas>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn btn-secondary" id="btn-close-modal-footer">Cerrar</button>
+                <button class="modal-btn btn-primary" id="btn-download-modal">
+                    <i class="fa-solid fa-arrow-down-to-line"></i> Descargar Diploma PDF
+                    <div class="hover-effect"></div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast">
+        <i class="fa-solid fa-circle-check toast-icon"></i>
+        <span id="toast-message">Mensaje</span>
+    </div>
+
+    <!-- Application Logic -->
+    <script src="./main.js"></script>
+</body>
+</html>
